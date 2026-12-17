@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Completo de Contratações — HUBrasil / Ebserh</title>
+  <style>
+    :root {
+      --ebserh-green-dark: #006633;
+      --ebserh-green: #008B45;
+      --ebserh-lime: #8DC63F;
+      --ebserh-lime-soft: #eef6e3;
+      --ebserh-gray-dark: #414042;
+      --ebserh-gray: #6D6E71;
+      --ebserh-gray-light: #e6e7e8;
+      --bg: #f4f6f5;
+      --card: #ffffff;
+      --warn-bg: #fff8e6;
+      --warn-border: #d97706;
+      --sei-bg: #eef4fa;
+      --sei-border: #1e4e8c;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--ebserh-gray-dark); display: flex; height: 100vh; overflow: hidden; }
+
+    /* Sidebar */
+    aside {
+      width: 310px; background: var(--ebserh-gray-dark); color: #fff;
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .brand {
+      padding: 18px 20px; background: var(--ebserh-green-dark);
+      border-bottom: 4px solid var(--ebserh-lime);
+    }
+    .brand .logo-text { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.04em; color: #fff; }
+    .brand .logo-text span { color: var(--ebserh-lime); }
+    .brand p { margin: 4px 0 0; font-size: 0.76rem; color: #e2e8f0; }
+
+    .search-box { padding: 12px 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .search-box input {
+      width: 100%; padding: 9px 12px; border-radius: 6px;
+      border: 1px solid #6D6E71; background: #2f2f31; color: #fff; font-size: 0.85rem;
+    }
+    .search-box input::placeholder { color: #b1b3b6; }
+
+    nav { overflow-y: auto; flex: 1; padding: 8px 0; }
+    .nav-group {
+      font-size: 0.69rem; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--ebserh-lime); padding: 12px 18px 4px; font-weight: 700;
+    }
+    .nav-item {
+      padding: 9px 18px; cursor: pointer; border-left: 4px solid transparent;
+      font-size: 0.86rem; transition: background 0.15s;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); }
+    .nav-item.active {
+      background: rgba(141, 198, 63, 0.2); border-left-color: var(--ebserh-lime);
+      color: #fff; font-weight: 600;
+    }
+    .nav-item small { display: block; font-size: 0.72rem; color: #d1d5db; font-weight: 400; margin-top: 2px; }
+
+    .sidebar-footer {
+      padding: 12px 16px; font-size: 0.72rem; color: #d1d5db;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    /* Main */
+    main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      background: var(--card); border-bottom: 1px solid var(--ebserh-gray-light);
+      padding: 14px 24px;
+    }
+    .topbar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .topbar h2 { margin: 0; font-size: 1.2rem; color: var(--ebserh-green-dark); }
+    .topbar .meta { font-size: 0.82rem; color: var(--ebserh-gray); margin-top: 2px; }
+    .pill {
+      display: inline-block; background: var(--ebserh-lime-soft); color: var(--ebserh-green-dark);
+      border: 1px solid var(--ebserh-lime); padding: 3px 10px; border-radius: 99px;
+      font-size: 0.74rem; font-weight: 700;
+    }
+
+    /* Phase timeline bar */
+    .phase-bar { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .phase-step {
+      flex: 1; min-width: 130px; padding: 6px 10px; border-radius: 6px;
+      font-size: 0.74rem; font-weight: 600; text-align: center;
+      background: #f1f3f2; color: var(--ebserh-gray); border: 1px solid #d9dddb;
+    }
+    .phase-step.current {
+      background: var(--ebserh-green); color: #fff; border-color: var(--ebserh-green-dark);
+    }
+
+    /* Workspace */
+    .workspace { flex: 1; display: grid; grid-template-columns: 360px 1fr; overflow: hidden; }
+    @media (max-width: 960px) {
+      body { flex-direction: column; height: auto; overflow: auto; }
+      aside { width: 100%; }
+      .workspace { grid-template-columns: 1fr; }
+    }
+
+    .diagram-pane {
+      background: #f8f9f8; border-right: 1px solid var(--ebserh-gray-light);
+      overflow-y: auto; padding: 16px;
+    }
+    .step-node {
+      background: var(--card); border: 1px solid #d5d9d7;
+      border-left: 5px solid var(--ebserh-gray); border-radius: 8px;
+      padding: 11px 14px; cursor: pointer; transition: all 0.15s;
+    }
+    .step-node:hover { border-color: var(--ebserh-green); transform: translateX(2px); }
+    .step-node.selected {
+      background: var(--ebserh-lime-soft); border-color: var(--ebserh-green);
+      border-left-color: var(--ebserh-green-dark);
+    }
+    .s-phase { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; color: var(--ebserh-green-dark); }
+    .s-title { font-size: 0.91rem; font-weight: 700; margin: 2px 0; color: var(--ebserh-gray-dark); }
+    .s-owner { font-size: 0.76rem; color: var(--ebserh-gray); }
+    .arrow { text-align: center; color: var(--ebserh-lime); font-size: 0.95rem; margin: 3px 0; font-weight: bold; }
+
+    .detail-pane { background: var(--card); overflow-y: auto; padding: 22px 28px; }
+    .detail-header { border-bottom: 2px solid var(--ebserh-lime-soft); padding-bottom: 10px; margin-bottom: 16px; }
+    .detail-header h3 { margin: 6px 0 0; font-size: 1.25rem; color: var(--ebserh-green-dark); }
+
+    .info-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .info-card {
+      background: #f8f9f8; border: 1px solid var(--ebserh-gray-light);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .info-card label { display: block; font-size: 0.7rem; text-transform: uppercase; color: var(--ebserh-gray); font-weight: 700; }
+    .info-card div { font-size: 0.85rem; font-weight: 600; margin-top: 2px; }
+
+    .box {
+      border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: 0.9rem; line-height: 1.5;
+    }
+    .box h4 { margin: 0 0 6px; font-size: 0.86rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .box-what { background: #f4f9f6; border-left: 4px solid var(--ebserh-green); }
+    .box-what h4 { color: var(--ebserh-green-dark); }
+    .box-why { background: var(--warn-bg); border-left: 4px solid var(--warn-border); }
+    .box-why h4 { color: #92400e; }
+    .box-sei { background: var(--sei-bg); border-left: 4px solid var(--sei-border); }
+    .box-sei h4 { color: #1e4e8c; }
+
+    .checklist { list-style: none; padding: 0; margin: 8px 0 14px; }
+    .checklist li {
+      display: flex; gap: 8px; align-items: flex-start;
+      padding: 6px 0; border-bottom: 1px dashed var(--ebserh-gray-light); font-size: 0.89rem;
+    }
+    .checklist input { margin-top: 4px; transform: scale(1.1); cursor: pointer; }
+
+    .btn {
+      background: var(--ebserh-green); color: #fff; border: none;
+      padding: 10px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+    }
+    .btn:hover { background: var(--ebserh-green-dark); }
+    .copy-ok { margin-left: 10px; color: var(--ebserh-green-dark); font-weight: 700; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="logo-text">HU<span>BRASIL</span> • EBSERH</div>
+      <p>Portal de Contratações (RCC 3.0 / NO.SAD.047)</p>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Buscar etapa, documento ou dúvida..." oninput="buildNav(this.value)" />
+    </div>
+    <nav id="navMenu"></nav>
+    <div class="sidebar-footer">
+      100% offline • Sem custos de IA.<br>
+      Base: Lei nº 13.303/2016, RCC 3.0 e NO.SAD.047.
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h2 id="flowTitle">Carregando...</h2>
+          <div class="meta" id="flowSubtitle"></div>
+        </div>
+        <div id="flowBadgeArea"></div>
+      </div>
+      <div class="phase-bar" id="phaseBar">
+        <div class="phase-step" data-phase="1">1. Formalização da Demanda</div>
+        <div class="phase-step" data-phase="2">2. Planejamento</div>
+        <div class="phase-step" data-phase="3">3. Seleção do Fornecedor</div>
+        <div class="phase-step" data-phase="4">4. Contrato e Fiscalização</div>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="diagram-pane" id="diagramPane"></div>
+      <div class="detail-pane" id="detailPane"></div>
+    </div>
+  </main>
+
+  <script>
+    const catalog = [
+      {
+        group: "Fluxos Principais",
+        items: [
+          {
+            id: "bens",
+            name: "1. Bens Comuns e Serviços",
+            short: "Regra geral (Pregão Eletrônico)",
+            badge: "Consumo ~285d | Serv. ~315d",
+            subtitle: "Caminho padrão para a maioria das compras e serviços do hospital.",
+            steps: [
+              {
+                phase: 1, num: "Etapa 1", title: "DFD I — Formalização da Demanda", owner: "Unidade Requisitante (Chefia)", sla: "Marco inicial",
+                base: "RCC 3.0 (arts. 12, 20, 21) | NO.SAD.047 (2.12)",
+                what: "Documento inicial em que a unidade explica qual problema precisa resolver (e não ainda a marca), a estimativa de quantidade e indica quem participará da equipe de planejamento (EPC).",
+                why: "Evita iniciar processos desalinhados ao Plano Anual de Compras (PAC) ou perder a chance de usar uma Compra em Rede/Ata vigente.",
+                sei: "Abrir Processo Principal no SEI como PÚBLICO. Nunca anexe cotações de preço neste processo.",
+                checklist: [
+                  "Descrever claramente a necessidade e a justificativa",
+                  "Verificar existência de Compra em Rede ou Ata vigente",
+                  "Conferir código no Catálogo Ebserh / CATMAT / CATSER",
+                  "Colher assinatura de ciência dos membros da EPC no DFD I"
+                ]
+              },
+              {
+                phase: 1, num: "Etapa 2", title: "DFD II (opc.) + Portaria da EPC", owner: "UPC / Gerência Administrativa", sla: "5 dias corridos",
+                base: "RCC 3.0 (art. 20) | NO.SAD.047 (2.13)",
+                what: "Publicação da portaria que designa oficialmente a Equipe de Planejamento da Contratação (EPC). O DFD II é usado quando a área de compras indica um Integrante Administrativo.",
+                why: "Formaliza as responsabilidades e prazos da equipe que conduzirá o planejamento até a resposta a impugnações.",
+                sei: "Incluir Portaria de Designação no Processo Principal (PÚBLICO).",
+                checklist: [
+                  "Emitir DFD II (se houver Integrante Administrativo)",
+                  "Publicar Portaria da EPC com prazos definidos"
+                ]
+              },
+              {
+                phase: 2, num: "Etapa 3", title: "ETP — Estudo Técnico Preliminar", owner: "EPC (assinatura de todos)", sla: "Planejamento",
+                base: "RCC 3.0 (art. 20) | NO.SAD.047 (2.14)",
+                what: "Estudo que compara as soluções disponíveis no mercado (ex.: comprar vs. alugar, dividir em lotes vs. lote único) para comprovar a viabilidade técnica e econômica da escolha.",
+                why: "Evita contratar 'apenas parte do problema' ou restringir a concorrência com especificações excessivas — principal causa de impugnações e apontamentos do TCU.",
+                sei: "Processo Principal (PÚBLICO). Em compras recorrentes de medicamentos/materiais, baixo valor ou emergência, o ETP pode ser dispensado (RCC 3.0, art. 20, §1º).",
+                checklist: [
+                  "Registrar memória de cálculo das quantidades",
+                  "Justificar parcelamento ou não do objeto",
+                  "Incluir critérios de sustentabilidade",
+                  "Assinatura de todos os membros da EPC (sem valores da pesquisa)"
+                ]
+              },
+              {
+                phase: 2, num: "Etapa 4", title: "Pesquisa de Preços (Restrita)", owner: "EPC / Aprovação: Chefia", sla: "Planejamento",
+                base: "Norma-SEI nº 3/2024 | NO.SAD.047 (2.15)",
+                what: "Levantamento do valor estimado de referência usando sistemas oficiais (Plataforma P4 / Compras.gov / BPS) e, complementarmente, cotações com fornecedores.",
+                why: "Protege o hospital contra sobrepreço. Fica restrita até o fim dos lances para que as empresas disputem pelo menor valor real.",
+                sei: "OBRIGATÓRIO: criar PROCESSO SEPARADO relacionado ao principal, com acesso RESTRITO.",
+                checklist: [
+                  "Priorizar preços públicos (P4, BPS, Painel de Preços)",
+                  "Juntar justificativa da metodologia aplicada",
+                  "Aprovação formal da chefia da unidade requisitante"
+                ]
+              },
+              {
+                phase: 2, num: "Etapa 5", title: "Termo de Referência (TR) + Mapa de Riscos", owner: "EPC / Aprovação: Gerente ou Sup.", sla: "Fim do planejamento",
+                base: "NO.SAD.047 (2.16 e 2.17)",
+                what: "Manual do contrato: regras de entrega, garantia, qualidade, pagamento, prazos, fiscalização, reajuste e sanções, acompanhado do Mapa de Riscos.",
+                why: "Um TR vago gera entregas ruins, atrasos sem possibilidade de punição e retrabalho para a fiscalização.",
+                sei: "Processo Principal (PÚBLICO). Usar modelos padronizados da Ebserh.",
+                checklist: [
+                  "Definir objeto, prazos de entrega e critérios de aceitação",
+                  "Prever critérios de reajuste, garantia e sanções",
+                  "Atualizar e assinar o Mapa de Riscos",
+                  "Aprovação do Gerente ou Superintendente"
+                ]
+              },
+              {
+                phase: 3, num: "Etapa 6", title: "Edital, Licitação e Homologação", owner: "UL / CONJUR / GAD", sla: "8d úteis (bens) / 15d úteis (serv.)",
+                base: "NO.SAD.047 (2.21 e 2.22)",
+                what: "A Unidade de Licitações prepara o edital, confirma disponibilidade orçamentária, verifica conformidade jurídica (Parecer Referencial ou CONJUR) e conduz o pregão eletrônico.",
+                why: "Garante isonomia, publicidade e a proposta mais vantajosa para a Administração Pública.",
+                sei: "Divulgação pública no Portal Nacional de Contratações Públicas (PNCP) e Compras.gov.br.",
+                checklist: [
+                  "Declaração de disponibilidade orçamentária",
+                  "Enquadramento em Parecer Referencial ou envio à CONJUR",
+                  "Homologação pela autoridade competente"
+                ]
+              },
+              {
+                phase: 4, num: "Etapa 7", title: "Contrato / Ata e Fiscalização (EFC)", owner: "UCONT / EFC", sla: "10 dias (UCONT)",
+                base: "NO.SAD.047 (2.27 a 2.31)",
+                what: "Assinatura do contrato ou Ata de Registro de Preços, emissão de empenho e designação dos fiscais que acompanham entrega, qualidade e prazos.",
+                why: "De nada adianta comprar bem sem fiscalizar a execução e documentar eventuais falhas.",
+                sei: "Abrir processo específico de fiscalização relacionado ao principal. Atualizar Mapa de Riscos pós-seleção.",
+                checklist: [
+                  "Publicar extrato no PNCP",
+                  "Emitir portaria da Equipe de Fiscalização (EFC)",
+                  "Solicitar empenho à UPGO"
+                ]
+              }
+            ]
+          },
+          {
+            id: "tic",
+            name: "2. Soluções de TIC",
+            short: "DOD I/II/III, SETISD e ETP Digital",
+            badge: "Parecer Ref. nº 2/2024",
+            subtitle: "Hardware, software, licenças, sustentação e serviços de tecnologia.",
+            steps: [
+              {
+                phase: 1, num: "Etapa 1", title: "DOD I ➔ DOD II (SETISD) ➔ DOD III (UPC)", owner: "Requisitante / SETISD / UPC", sla: "Antes da portaria",
+                base: "RCC 3.0 (arts. 20, 22) | NO.SAD.047 (2.12 e 2.13)",
+                what: "Três documentos sequenciais: a área pede (DOD I), a TI avalia alinhamento ao PDTIC/PAC e indica o técnico (DOD II), e a UPC indica o administrativo (DOD III).",
+                why: "Evita comprar sistemas incompatíveis com a rede do hospital, duplicar licenças ou abrir brechas de segurança da informação.",
+                sei: "Todos no Processo Principal (PÚBLICO).",
+                checklist: [
+                  "DOD I com necessidade de negócio e Integrante Requisitante",
+                  "DOD II com alinhamento ao PDTIC e Integrante Técnico (SETISD)",
+                  "DOD III com Integrante Administrativo (obrigatório em TIC)"
+                ]
+              },
+              {
+                phase: 2, num: "Etapa 2", title: "ETP Digital + TR TIC + Validação SETISD", owner: "EPC / Aprovação: SETISD", sla: "Planejamento",
+                base: "NO.SAD.047 (2.14 e 2.17)",
+                what: "Uso obrigatório do ETP Digital do Governo Federal e elaboração do TR de TIC com SLAs/NMS, segurança de dados e LGPD.",
+                why: "Em TIC, a chefia do SETISD deve aprovar expressamente o ETP e validar o TR antes do pregão.",
+                sei: "Pesquisa de preços em processo relacionado RESTRITO.",
+                checklist: [
+                  "ETP Digital concluído e aprovado pela chefia do SETISD",
+                  "TR com requisitos técnicos, SLA e LGPD validado pelo SETISD",
+                  "Pesquisa de preços restrita"
+                ]
+              },
+              {
+                phase: 3, num: "Etapa 3", title: "Licitação e Prova de Conceito (PoC)", owner: "UL / CONJUR / GAD", sla: "8 a 15 dias úteis",
+                base: "PR nº 2/2024/CONJUR",
+                what: "Publicação do edital, sessão pública, eventual Prova de Conceito (PoC) apoiada pela equipe técnica e homologação.",
+                why: "Comprova que a solução funciona na infraestrutura do hospital antes de assinar o contrato.",
+                sei: "Processo Principal (PÚBLICO) divulgado no PNCP.",
+                checklist: [
+                  "Enquadrar no Parecer Referencial nº 2/2024",
+                  "Apoio técnico da EPC em impugnações e PoCs"
+                ]
+              },
+              {
+                phase: 4, num: "Etapa 4", title: "Contrato e Fiscalização Técnica/Adm.", owner: "UCONT / EFC", sla: "Vigência contratual",
+                base: "NO.SAD.047 (2.29)",
+                what: "Acompanhamento de implantação, chamados, disponibilidade e transferência de conhecimento.",
+                why: "Protege o hospital contra aprisionamento tecnológico e perda de dados na troca de fornecedor.",
+                sei: "Processo próprio de fiscalização relacionado ao principal.",
+                checklist: [
+                  "Designar fiscais técnico, requisitante e administrativo",
+                  "Monitorar SLAs e prazos de suporte"
+                ]
+              }
+            ]
+          },
+          {
+            id: "srp",
+            name: "3. SRP (Participação / Adesão)",
+            short: "Registro de Preços, IRP e 'Carona'",
+            badge: "Planejamento Simplificado",
+            subtitle: "Quando outro órgão federal ou a Rede Ebserh já realizou a licitação.",
+            steps: [
+              {
+                phase: 1, num: "Etapa 1", title: "DFD + Escolha da IRP ou Ata Vigente", owner: "Unidade Demandante", sla: "Rápido",
+                base: "RCC 3.0 | Decreto 11.462/2023",
+                what: "Identificar uma Intenção de Registro de Preços (IRP) aberta ou uma Ata federal vigente que atenda ao item necessário.",
+                why: "Economiza meses de trabalho. Atenção: é vedada a adesão ('carona') a atas estaduais, distritais ou municipais.",
+                sei: "Processo Principal (PÚBLICO).",
+                checklist: [
+                  "Confirmar que a ata é federal e está vigente",
+                  "Anexar cópia da Ata e do TR original"
+                ]
+              },
+              {
+                phase: 2, num: "Etapa 2", title: "ETP Simplificado + Pesquisa (Adesão)", owner: "EPC / Compras", sla: "Simplificado",
+                base: "RCC 3.0 | Norma-SEI nº 3/2024",
+                what: "Comprovar compatibilidade técnica com o TR da ata e (na adesão) demonstrar vantagem econômica frente ao mercado.",
+                why: "Evita pagar mais caro na 'carona' do que numa licitação própria.",
+                sei: "Pesquisa de preços de adesão em processo restrito, se aplicável.",
+                checklist: [
+                  "Comprovar compatibilidade técnica",
+                  "Respeitar limites: 50% por órgão / dobro no total de adesões"
+                ]
+              },
+              {
+                phase: 3, num: "Etapa 3", title: "Anuência do Gerenciador e Fornecedor", owner: "UL / UPC", sla: "Aguarda ofícios",
+                base: "RCC 3.0",
+                what: "Pedido formal de autorização ao órgão gerenciador e aceite ao fornecedor beneficiário da ata.",
+                why: "Na consulta ao fornecedor, pergunte expressamente sobre eventual direito a reajuste/revisão anterior à consulta, sob pena de preclusão.",
+                sei: "Anexar respostas formais ao processo principal.",
+                checklist: [
+                  "Concordância formal do órgão gerenciador",
+                  "Aceite formal do fornecedor (com manifestação sobre reajuste)"
+                ]
+              },
+              {
+                phase: 4, num: "Etapa 4", title: "Orçamento, Empenho e Fiscalização", owner: "UPGO / UCONT / EFC", sla: "10 dias (UCONT)",
+                base: "NO.SAD.047",
+                what: "Confirmação orçamentária, autorização da autoridade competente, emissão do empenho/contrato e designação de fiscal.",
+                why: "Efetiva a compra dentro da vigência da ata com segurança financeira.",
+                sei: "Publicar extrato no PNCP.",
+                checklist: [
+                  "Declaração de adequação orçamentária",
+                  "Emitir empenho ou assinar contrato",
+                  "Designar fiscal da entrega"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        group: "Diretas, Obras e Especiais",
+        items: [
+          {
+            id: "direta",
+            name: "4. Contratação Direta",
+            short: "Dispensa e Inexigibilidade",
+            badge: "Exceção à Licitação",
+            subtitle: "Baixo valor, emergencial, deserta/fracassada ou fornecedor exclusivo.",
+            steps: [
+              {
+                phase: 1, num: "Etapa 1", title: "Enquadramento Legal", owner: "Requisitante / UL", sla: "Prioritário",
+                base: "Lei 13.303/2016 | RCC 3.0",
+                what: "Definir a hipótese exata: baixo valor, emergência/calamidade, deserta/fracassada, remanescente ou inexigibilidade (exclusividade).",
+                why: "Contratação direta indevida gera responsabilização solidária do agente público e do contratado.",
+                sei: "Processo Principal (PÚBLICO).",
+                checklist: [
+                  "Justificar por que não é possível licitar",
+                  "Checar ausência de fracionamento de despesa (baixo valor)"
+                ]
+              },
+              {
+                phase: 2, num: "Etapa 2", title: "TR Simplificado + Justificativa de Preço", owner: "Requisitante / Compras", sla: "Rápido",
+                base: "RCC 3.0 (art. 20, §1º) | NO.SAD.047 (2.23)",
+                what: "Termo de Referência e comprovação de preço justo (ou notas fiscais anteriores em caso de exclusividade).",
+                why: "Em baixo valor e emergência, ETP e Mapa de Riscos podem ser dispensados para dar celeridade.",
+                sei: "Anexar atestado de exclusividade idôneo na inexigibilidade.",
+                checklist: [
+                  "TR com quantitativo estritamente necessário",
+                  "Comprovação de preço e razão de escolha do fornecedor"
+                ]
+              },
+              {
+                phase: 3, num: "Etapa 3", title: "Análise Jurídica / Aviso Eletrônico", owner: "UL / CONJUR", sla: "Aviso: 5d úteis",
+                base: "PR nº 2/2022, 13/2022 e 16/2022",
+                what: "Enquadramento no Parecer Referencial aplicável (ou CONJUR) e aviso de dispensa eletrônica quando couber.",
+                why: "Garante transparência e legalidade antes de gerar despesa.",
+                sei: "Divulgação no PNCP.",
+                checklist: [
+                  "Lista de verificação do Parecer Referencial",
+                  "Autorização formal da autoridade competente"
+                ]
+              },
+              {
+                phase: 4, num: "Etapa 4", title: "Publicação no PNCP e Entrega", owner: "UCONT / EFC", sla: "PNCP: até 10d úteis",
+                base: "Lei / RCC 3.0",
+                what: "Formalização do contrato/empenho e divulgação obrigatória no PNCP em até 10 dias úteis.",
+                why: "A publicação no PNCP é condição de eficácia da contratação direta.",
+                sei: "Registrar contrato/empenho no processo principal.",
+                checklist: [
+                  "Publicar no PNCP em até 10 dias úteis",
+                  "Atestar entrega e regularidade fiscal"
+                ]
+              }
+            ]
+          },
+          {
+            id: "obras",
+            name: "5. Obras e Engenharia",
+            short: "Semi-integrada, Integrada e Anteprojeto",
+            badge: "UL: 8–10m | Aviso: 45–60d",
+            subtitle: "Regras específicas para obras e serviços comuns ou especiais de engenharia.",
+            steps: [
+              {
+                phase: 1, num: "Etapa 1", title: "Regime de Execução", owner: "Engenharia / EPC", sla: "Planejamento",
+                base: "RCC 3.0 (arts. 121-122) | NO.SAD.047 (2.24)",
+                what: "Definir preferencialmente Semi-integrada (Ebserh faz TR/básico, empresa faz executivo) ou Integrada (exige Anteprojeto).",
+                why: "Define claramente quem assume os riscos de projeto e quais frações admitem inovação tecnológica.",
+                sei: "Processo Principal (PÚBLICO).",
+                checklist: [
+                  "Justificativa técnica para o regime escolhido",
+                  "Definir prazos compatíveis (8 a 10 meses na UL)"
+                ]
+              },
+              {
+                phase: 2, num: "Etapa 2", title: "Anteprojeto / TR + Matriz de Riscos + SINAPI", owner: "Engenharia / EPC", sla: "Pré-UL",
+                base: "RCC 3.0 (art. 129) | NO.SAD.047 (2.20 e 2.24)",
+                what: "Memorial descritivo, sondagem, Matriz de Riscos obrigatória e orçamento detalhado com SINAPI, BDI e Encargos Sociais.",
+                why: "Evita aditivos indevidos e indefinição sobre quem paga por imprevistos na obra.",
+                sei: "Orçamento de engenharia em processo relacionado RESTRITO.",
+                checklist: [
+                  "Matriz de Riscos obrigatória com alocação de eventos",
+                  "Orçamento SINAPI + BDI + ES (não usa Norma 3/2024)",
+                  "Índice de reajuste: INCC/FGV"
+                ]
+              },
+              {
+                phase: 3, num: "Etapa 3", title: "Edital Ampliado e Seleção", owner: "UL / GAD", sla: "45d (semi) / 60d (int.)",
+                base: "NO.SAD.047 (2.8 'c' e 'd')",
+                what: "Divulgação com prazo ampliado para visita técnica e formulação de propostas complexas.",
+                why: "Prazos curtos afastam construtoras qualificadas ou elevam o risco de propostas inexequíveis.",
+                sei: "Divulgação pública no PNCP.",
+                checklist: [
+                  "Respeitar antecedência mínima de 45 ou 60 dias úteis",
+                  "No modo aberto, exigir planilha readequada ao lance vencedor"
+                ]
+              },
+              {
+                phase: 4, num: "Etapa 4", title: "Fiscalização Técnica e por Amostragem", owner: "UCONT / EFC", sla: "Vigência da obra",
+                base: "RCC 3.0 | NO.SAD.047",
+                what: "Fiscalização técnica da execução e acompanhamento mensal por amostragem de FGTS, previdência e obrigações trabalhistas.",
+                why: "Evita responsabilidade subsidiária trabalhista e obras inacabadas.",
+                sei: "Em obras de grande vulto, prever seguro-garantia com cláusula de retomada (step-in).",
+                checklist: [
+                  "Designar fiscais técnico e administrativo de obra",
+                  "Verificar medições vinculadas ao cronograma físico-financeiro"
+                ]
+              }
+            ]
+          },
+          {
+            id: "especiais",
+            name: "6. Classificações Especiais",
+            short: "OPME, Medicamentos, DEMO, Imóveis...",
+            badge: "Por Natureza do Objeto",
+            subtitle: "Regras adicionais que se aplicam conforme o tipo de item contratado.",
+            steps: [
+              {
+                phase: 2, num: "Objeto 1", title: "OPME (Órteses, Próteses e Mat. Especiais)", owner: "Assistencial / UPDE", sla: "Fluxo geral",
+                base: "NO.SAD.047 (2.35.2) | Portaria MS 1.302/2017",
+                what: "Materiais implantáveis e especiais que exigem rastreabilidade, controle e monitoramento rigoroso.",
+                why: "Impacta diretamente a segurança do paciente e auditorias do Ministério da Saúde/Anvisa.",
+                sei: "Usar modelo de TR específico UPDE-HC/UFMG (SEI 30898192).",
+                checklist: [
+                  "Prever rastreabilidade e registro Anvisa",
+                  "Utilizar modelo específico para OPME"
+                ]
+              },
+              {
+                phase: 2, num: "Objeto 2", title: "Medicamentos", owner: "SAFS / UPDE", sla: "Fluxo geral",
+                base: "NO.SAD.047 (2.35.3) | RCC 3.0 (art. 20, §1º)",
+                what: "Aquisição de medicamentos conforme orientações do TCU e modelos da Rede Ebserh.",
+                why: "Compras recorrentes de medicamentos podem dispensar ETP e Mapa de Riscos para evitar desabastecimento assistencial.",
+                sei: "Ver orientações SAFS no SEI 23477.013336/2022-55.",
+                checklist: [
+                  "Verificar preço CMED/CAP quando aplicável",
+                  "Conferir código CATMAT e exigências sanitárias"
+                ]
+              },
+              {
+                phase: 2, num: "Objeto 3", title: "Serviços DEMO (Mão de Obra Dedicada)", owner: "EPC / UFAC", sla: "Planejamento ampliado",
+                base: "IN nº 05/2017 | NO.SAD.047 (2.15, 2.18, 2.28)",
+                what: "Serviços terceirizados com empregados exclusivos nas dependências do hospital (limpeza, portaria, manutenção etc.).",
+                why: "Exige pesquisa de preços pela IN 05/2017 e gestão de Conta Vinculada (férias, 13º, rescisão) para evitar passivos trabalhistas.",
+                sei: "Exigir planilha de custos em Excel ABERTO.",
+                checklist: [
+                  "Planilha de custos em Excel aberto",
+                  "Cláusula obrigatória de Conta Vinculada",
+                  "Fiscalização administrativa mensal (UFAC)"
+                ]
+              },
+              {
+                phase: 2, num: "Objeto 4", title: "Outros Regimes (Imóveis, Alienação, Trein.)", owner: "Áreas Técnicas / UCONT", sla: "Variável",
+                base: "NO.SAD.047 (2.26)",
+                what: "Locação de imóveis (pode exceder 5 anos), cessão de uso, alienação de bens, publicidade e treinamento/capacitação.",
+                why: "Cada um tem requisitos próprios (ex.: laudo de avaliação para locação/alienação) e alçadas específicas.",
+                sei: "Verificar minutas atualizadas homologadas pela CONJUR.",
+                checklist: [
+                  "Confirmar capítulo específico no RCC 3.0",
+                  "Verificar necessidade de laudo de avaliação"
+                ]
+              }
+            ]
+          },
+          {
+            id: "gestao",
+            name: "7. Gestão, Fiscalização e Sanções",
+            short: "EFC, Aditivos, Reequilíbrio e Penalidades",
+            badge: "Pós-Contratação",
+            subtitle: "Acompanhamento durante a vigência, prorrogações e apuração de irregularidades.",
+            steps: [
+              {
+                phase: 4, num: "Fase A", title: "Designação e Fiscalização (EFC)", owner: "UCONT / EFC / UFAC", sla: "Toda a vigência",
+                base: "NO.SAD.047 (2.29)",
+                what: "Coordenação da gestão e fiscalizações técnica, administrativa, setorial e pelo público usuário.",
+                why: "Na ausência de fiscal designado, a chefia da unidade requisitante assume integralmente as responsabilidades.",
+                sei: "Abrir processo específico de fiscalização relacionado ao principal.",
+                checklist: [
+                  "Ciência expressa dos fiscais antes da portaria",
+                  "Solicitar empenho à UPGO"
+                ]
+              },
+              {
+                phase: 4, num: "Fase B", title: "Prorrogações e Reequilíbrio", owner: "EFC / UFAC / UCONT", sla: "Dentro da vigência",
+                base: "PR nº 8/2022 e PR nº 10/2022 | NO.SAD.047 (2.28)",
+                what: "Renovações (limite geral de 5 anos) e reajustes (IPCA/IBGE para bens/serviços comuns ou INCC/FGV para engenharia).",
+                why: "Qualquer aditivo ou prorrogação deve ser assinado ANTES do vencimento do contrato para evitar cobertura sem contrato.",
+                sei: "Parecer técnico conclusivo da UFAC antes do aditivo.",
+                checklist: [
+                  "Comprovar vantajosidade para renovação",
+                  "Obter aprovação da alçada (Sup. < R$ 10 mi; Pres. >= R$ 10 mi)"
+                ]
+              },
+              {
+                phase: 4, num: "Fase C", title: "Apuração de Irregularidades e Sanções", owner: "Gestor -> UFAC -> Setor Adm.", sla: "Regul.: 20d | Defesa: 10d",
+                base: "Norma-SEI nº 7/2023 | NO.SAD.047 (2.30 e 2.31)",
+                what: "Notificação ao fornecedor e, se não regularizado, abertura de processo sancionatório (advertência, multa ou suspensão até 2 anos).",
+                why: "Garante ampla defesa e contraditório (10 dias) e responsabiliza fornecedores inadimplentes.",
+                sei: "Registrar sanções transitadas em julgado no SICAF (e CEIS se PAR).",
+                checklist: [
+                  "Notificação inicial com prazo de 20 dias",
+                  "Ofício à UFAC com cláusulas descumpridas",
+                  "Garantir prazo de 10 dias para defesa prévia"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    let activeFlowId = "bens";
+    let activeStepIdx = 0;
+
+    function buildNav(filterText = "") {
+      const nav = document.getElementById("navMenu");
+      nav.innerHTML = "";
+      const q = filterText.trim().toLowerCase();
+
+      catalog.forEach(group => {
+        const items = group.items.filter(item => {
+          if (!q) return true;
+          return (
+            item.name.toLowerCase().includes(q) ||
+            item.short.toLowerCase().includes(q) ||
+            item.steps.some(s =>
+              s.title.toLowerCase().includes(q) ||
+              s.what.toLowerCase().includes(q) ||
+              s.why.toLowerCase().includes(q)
+            )
+          );
+        });
+        if (!items.length) return;
+
+        const gLabel = document.createElement("div");
+        gLabel.className = "nav-group";
+        gLabel.textContent = group.group;
+        nav.appendChild(gLabel);
+
+        items.forEach(item => {
+          const div = document.createElement("div");
+          div.className = "nav-item" + (item.id === activeFlowId ? " active" : "");
+          div.onclick = () => {
+            activeFlowId = item.id;
+            activeStepIdx = 0;
+            buildNav(document.getElementById("searchInput").value);
+            renderWorkspace();
+          };
+          div.innerHTML = `${item.name}<small>${item.short}</small>`;
+          nav.appendChild(div);
+        });
+      });
+    }
+
+    function getFlow() {
+      for (const g of catalog) {
+        const found = g.items.find(i => i.id === activeFlowId);
+        if (found) return found;
+      }
+      return catalog[0].items[0];
+    }
+
+    function renderWorkspace() {
+      const flow = getFlow();
+      const step = flow.steps[activeStepIdx] || flow.steps[0];
+
+      document.getElementById("flowTitle").textContent = flow.name;
+      document.getElementById("flowSubtitle").textContent = flow.subtitle;
+      document.getElementById("flowBadgeArea").innerHTML = `<span class="pill">${flow.badge}</span>`;
+
+      document.querySelectorAll(".phase-step").forEach(el => {
+        el.classList.toggle("current", Number(el.dataset.phase) === step.phase);
+      });
+
+      const pane = document.getElementById("diagramPane");
+      pane.innerHTML = "";
+      flow.steps.forEach((s, idx) => {
+        const node = document.createElement("div");
+        node.className = "step-node" + (idx === activeStepIdx ? " selected" : "");
+        node.onclick = () => { activeStepIdx = idx; renderWorkspace(); };
+        node.innerHTML = `
+          <div class="s-phase">Fase ${s.phase} • ${s.num}</div>
+          <div class="s-title">${s.title}</div>
+          <div class="s-owner">${s.owner}</div>
+        `;
+        pane.appendChild(node);
+        if (idx < flow.steps.length - 1) {
+          const arr = document.createElement("div");
+          arr.className = "arrow";
+          arr.textContent = "↓";
+          pane.appendChild(arr);
+        }
+      });
+
+      document.getElementById("detailPane").innerHTML = `
+        <div class="detail-header">
+          <span class="pill">Fase ${step.phase} • ${step.num}</span>
+          <h3>${step.title}</h3>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-card"><label>Quem faz / aprova</label><div>${step.owner}</div></div>
+          <div class="info-card"><label>Referência de prazo</label><div>${step.sla}</div></div>
+          <div class="info-card"><label>Base normativa</label><div>${step.base}</div></div>
+        </div>
+
+        <div class="box box-what">
+          <h4>O que é esta etapa?</h4>
+          ${step.what}
+        </div>
+
+        <div class="box box-why">
+          <h4>Por que é importante seguir? (Risco se pular)</h4>
+          ${step.why}
+        </div>
+
+        <div class="box box-sei">
+          <h4>Como instruir no SEI</h4>
+          ${step.sei}
+        </div>
+
+        <h4 style="margin: 14px 0 6px; color: var(--ebserh-green-dark);">Checklist prático</h4>
+        <ul class="checklist">
+          ${step.checklist.map(c => `<li><input type="checkbox" /> <span>${c}</span></li>`).join("")}
+        </ul>
+        <button class="btn" onclick="copyChecklist()">Copiar checklist para o SEI</button>
+        <span class="copy-ok" id="copyStatus"></span>
+      `;
+    }
+
+    function copyChecklist() {
+      const flow = getFlow();
+      const s = flow.steps[activeStepIdx];
+      const text = [
+        `CHECKLIST SEI — ${flow.name} | Fase ${s.phase} - ${s.num}: ${s.title}`,
+        `Responsáveis: ${s.owner}`,
+        `Base: ${s.base}`,
+        ``,
+        ...s.checklist.map(i => `[ ] ${i}`)
+      ].join("\n");
+      navigator.clipboard.writeText(text).then(() => {
+        const el = document.getElementById("copyStatus");
+        el.textContent = "Copiado!";
+        setTimeout(() => { el.textContent = ""; }, 2500);
+      });
+    }
+
+    buildNav();
+    renderWorkspace();
+  </script>
+</body>
+</html>
